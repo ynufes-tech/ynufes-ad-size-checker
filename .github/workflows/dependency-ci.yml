@@ -1,0 +1,22 @@
+name: Dependency security
+on:
+  pull_request:
+  push:
+    branches: [mucho]
+  workflow_dispatch:
+  schedule:
+    - cron: '37 18 * * *'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm audit --audit-level=low
+      - run: pnpm build
